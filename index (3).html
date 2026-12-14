@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MetroConnect</title>
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--ink:#0b1b3a;--mute:#5d6985;--blue:#1f5eff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#081127;--card:#111e3d;--ink:#fff;--mute:#a7b2cc;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:16px 16px 100px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:2;display:flex;gap:4px;padding:6px 8px;background:var(--card);border-top:1px solid #8a96b340}
+nav[hidden]{display:none}
+nav button{background:transparent;color:var(--mute);white-space:pre-line;font-size:.8rem;padding:4px;border:0}
+nav button.on{color:var(--blue);font-weight:700}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px;overflow-wrap:anywhere;box-shadow:0 6px 20px #0b1b3a1f;animation:in .25s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.card{animation:none}}
+.logo{font-size:4rem;text-align:center}
+h1,.center{text-align:center}
+.tag{display:inline-block;background:#1f5eff26;border-radius:99px;padding:3px 12px;margin:3px}
+.bubble{width:fit-content;max-width:82%;background:var(--card);border-radius:18px;padding:8px 14px;margin:6px 0;overflow-wrap:anywhere}
+.bubble.mine{margin-left:auto;background:var(--blue);color:#fff}
+.bubble small{display:block;color:inherit;opacity:.75}
+input,select,button{font:inherit;width:100%;padding:12px;margin:5px 0;border-radius:14px;border:1px solid #8a96b366;background:var(--card);color:var(--ink)}
+button{background:var(--blue);color:#fff;border:0;font-weight:600;cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border:1px solid #8a96b366}
+small{color:var(--mute)}
+#msg{position:sticky;bottom:90px;text-align:center}
+</style>
+</head>
+<body>
+<main><div id="app">Loading…</div><p id="msg" role="status"></p></main>
+<nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your project values (the anon key is safe here; never the service_role key)
+const URL_='https://pwgnffcoiuhdyqqfwjom.supabase.co', KEY='sb_publishable_SSkHsHhtFGaP-DIfQgtSGg_Y1IBlxju';
+const db=supabase.createClient(URL_,KEY), app=document.getElementById('app');
+let me, channel;
+const say=t=>document.getElementById('msg').textContent=t||'';
+function el(tag,text,props){const e=document.createElement(tag);if(text)e.textContent=text;return Object.assign(e,props)}
+const input=(ph,type='text',value='')=>el('input','',{placeholder:ph,type,value,ariaLabel:ph});
+const btn=(t,fn,cls='')=>el('button',t,{className:cls,onclick:async e=>{const b=e.currentTarget;b.disabled=true;say('');try{await fn()}catch(x){say(x.message)}b.disabled=false}});
+const card=(...kids)=>{const d=el('div','',{className:'card'});d.append(...kids);return d};
+const show=(...kids)=>app.replaceChildren(...kids);
+async function run(query){const{data,error}=await query;if(error)throw error;return data}
+const rpc=(name,args)=>run(db.rpc(name,args));
+const list=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+function leave(){if(channel)db.removeChannel(channel);channel=null}
+function go(screen){leave();for(const b of document.querySelectorAll('nav button'))b.className=b.screen===screen?'on':'';say('');show(el('p','Loading…'));screen().catch(x=>say(x.message))}
+
+async function auth(){
+  document.getElementById('nav').hidden=true;
+  const email=input('Email','email'),pass=input('Password (8+ characters)','password');
+  const creds=()=>({email:email.value,password:pass.value});
+  show(el('div','🚇',{className:'logo'}),el('h1','MetroConnect'),el('p','Meet people on your metro route, safely and anonymously.',{className:'center'}),
+    card(el('div','1. Turn on Metro Mode'),el('div','2. Discover people on your route'),el('div','3. Chat when you both say yes')),card(email,pass,
+    btn('Log in',async()=>{await run(db.auth.signInWithPassword(creds()));await start()}),
+    btn('Create account',async()=>{const d=await run(db.auth.signUp(creds()));d.session?await start():say('Check your email to confirm, then log in.')},'alt'),
+    btn('Forgot password',async()=>{await run(db.auth.resetPasswordForEmail(email.value,{redirectTo:location.href}));say('Reset link sent.')},'alt')));
+}
+async function profile(){
+  const name=input('Anonymous username','text',me?.username||''),birth=input('Date of birth (private)','date',me?.birth_date||''),
+    bio=input('Short introduction','text',me?.bio||''),ints=input('Interests: music, books, chess','text',me?.interests.join(', ')||''),
+    langs=input('Languages: Hindi, English','text',me?.languages.join(', ')||''),intent=el('select');
+  for(const[v,t]of[['friendship','Friendship'],['chat','Casual conversation'],['interests','Shared interests']])intent.add(new Option(t,v));
+  intent.value=me?.intent||'friendship';birth.disabled=!!me;
+  const blocked=me?await rpc('my_blocks'):[];
+  show(card(el('h2','Your anonymous profile'),el('small','Do not use your real name. Birth date is never shown.'),name,birth,bio,ints,langs,intent,
+    btn('Save profile',async()=>{await rpc('save_profile',{p_username:name.value,p_birth:birth.value||null,p_bio:bio.value,p_interests:list(ints.value.toLowerCase()),p_languages:list(langs.value),p_intent:intent.value});me=await rpc('my_profile');go(journey)})),
+    ...blocked.map(p=>card(el('p','Blocked: '+p.username),btn('Unblock',async()=>{await rpc('unblock_user',{p_target:p.public_id});go(profile)},'alt'))),
+    btn('Log out',async()=>{await rpc('end_journey');await db.auth.signOut();me=null;go(auth)},'alt'),
+    btn('Delete my account',async()=>{if(!confirm('Delete your account and chats permanently?'))return;await rpc('delete_account');await db.auth.signOut();me=null;go(auth)},'alt'));
+}
+async function journey(){
+  const lines=await run(db.from('lines').select().order('id')),line=el('select'),from=el('select'),to=el('select');
+  lines.forEach(l=>line.add(new Option(l.city+' '+l.name,l.id)));
+  const load=async()=>{const s=await run(db.from('stations').select().eq('line_id',line.value).order('pos'));for(const sel of[from,to])sel.replaceChildren(...s.map(x=>new Option(x.name,x.id)));to.selectedIndex=s.length-1};
+  line.onchange=load;await load();
+  const locate=async()=>{
+    say('Finding your nearest station…');
+    const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(Error('Location is not available. Choose your station below.')),{enableHighAccuracy:true,timeout:15000}));
+    // Downloads all Delhi-area stations; your position is compared here on the phone and never sent
+    const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent('[out:json];node[station=subway](28.2,76.8,28.9,77.6);out;'));
+    if(!res.ok)throw Error('Station map is busy. Choose your station below.');
+    const{latitude:y,longitude:x}=pos.coords,km=n=>111*Math.hypot(n.lat-y,(n.lon-x)*Math.cos(y*Math.PI/180));
+    const near=(await res.json()).elements.filter(n=>km(n)<1).sort((a,b)=>km(a)-km(b));
+    const key=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,''),all=await run(db.from('stations').select());
+    for(const n of near){
+      const hits=all.filter(t=>key(t.name)===key(n.tags['name:en']||n.tags.name)),hit=hits.find(t=>t.line_id==line.value)||hits[0];
+      if(!hit)continue;
+      line.value=hit.line_id;await load();from.value=hit.id;
+      if(to.value===from.value)to.selectedIndex=0;
+      return say('Suggested: '+hit.name+'. Check the line and choose your destination.');
+    }
+    say('No metro station found near you. Choose your station below.');
+  };
+  show(card(el('h2','Metro Mode'),btn('📍 Suggest my station',locate,'alt'),el('small','Line'),line,el('small','Boarding at'),from,el('small','Going to'),to,
+    el('small','Self-declared journey. Ends after 90 minutes. Location is used only when you tap the button and is not saved.'),
+    btn('Turn on Metro Mode',async()=>{await rpc('start_journey',{p_line:+line.value,p_from:+from.value,p_to:+to.value});go(discover)}),
+    btn('Turn off',async()=>{await rpc('end_journey');say('Metro Mode is off.')},'alt')));
+}
+const face=n=>['🦊','🐼','🐯','🐨','🦁','🐸','🐧','🦉'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
+const tags=a=>{const d=el('div','',{className:'center'});d.append(...a.map(x=>el('span',x,{className:'tag'})));return d};
+const report=id=>btn('Report',async()=>{const r=prompt('What happened?');if(r){await rpc('report_user',{p_target:id,p_reason:r});say('Report sent.')}},'alt');
+const block=(id,then)=>btn('Block',async()=>{if(confirm('Block this person?')){await rpc('block_user',{p_target:id});go(then)}},'alt');
+async function discover(){
+  const[p]=await rpc('discover');
+  if(!p)return show(card(el('p','No one new on your route yet. Check that Metro Mode is on, then tap Refresh.'),btn('Refresh',()=>go(discover))));
+  const swipe=like=>async()=>{const hit=await rpc('swipe',{p_target:p.public_id,p_like:like});go(discover);if(hit)alert('It’s a match! Open Matches to chat.')};
+  show(card(el('div',face(p.username),{className:'logo'}),el('h2',p.username,{className:'center'}),el('p',p.bio||'',{className:'center'}),tags(p.interests),el('p','You both like: '+(p.shared.join(', ')||'nothing yet')),el('small','Speaks '+(p.languages.join(', ')||'not listed')),
+    btn('Interested',swipe(true)),btn('Skip',swipe(false),'alt'),report(p.public_id),block(p.public_id,discover)));
+}
+async function matches(){
+  const m=await rpc('my_matches');
+  show(el('h2','Matches'),...(m.length?m.map(x=>card(el('strong',face(x.username)+' '+x.username),el('p',x.unread?x.unread+' new messages':'No new messages'),btn('Open chat',()=>go(()=>chat(x))))):[el('p','No matches yet.')]));
+}
+async function chat(m){
+  const log=el('div'),text=input('Message');text.maxLength=500;
+  const load=async()=>{
+    const rows=await run(db.from('messages').select().eq('match_id',m.match_id).order('id',{ascending:false}).limit(100));
+    log.replaceChildren(...rows.reverse().map(r=>{const mine=r.sender===me.public_id;const b=el('div','',{className:'bubble'+(mine?' mine':'')});b.append(el('div',r.body),el('small',new Date(r.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(mine&&r.read_at?' ✓ read':'')));return b}));
+    if(rows.some(r=>r.sender!==me.public_id&&!r.read_at))await rpc('mark_read',{p_match:m.match_id});
+  };
+  const opener=m.shared[0]?'What got you into '+m.shared[0]+'?':'What do you usually do on your commute?';
+  show(el('h2',m.username),log,text,btn('Send',async()=>{if(!text.value.trim())return;await rpc('send_message',{p_match:m.match_id,p_body:text.value});text.value='';await load()}),
+    btn('Use a conversation starter',()=>{text.value=opener},'alt'),
+    btn('Unmatch',async()=>{if(confirm('Unmatch?')){await rpc('unmatch',{p_match:m.match_id});go(matches)}},'alt'),block(m.public_id,matches),report(m.public_id));
+  channel=db.channel(m.match_id).on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'match_id=eq.'+m.match_id},()=>load().catch(x=>say(x.message))).subscribe();
+  await load();
+}
+async function start(){
+  const{data:{session}}=await db.auth.getSession();
+  if(!session)return go(auth);
+  me=await rpc('my_profile');
+  const nav=document.getElementById('nav');nav.hidden=false;
+  nav.replaceChildren(...[['🚇\nJourney',journey],['🔍\nDiscover',discover],['💬\nMatches',matches],['👤\nProfile',profile]].map(([t,s])=>Object.assign(btn(t,()=>me?go(s):say('Save your profile first.')),{screen:s})));
+  go(me?journey:profile);
+}
+db.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){const password=prompt('Enter a new password');if(password){const{error}=await db.auth.updateUser({password});say(error?error.message:'Password updated.')}}});
+start().catch(x=>say(x.message));
+</script>
+</body>
+</html>
