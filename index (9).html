@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>MetroConnect</title>
+<meta name="theme-color" content="#3a63ff">
+<style>
+:root{--bg:#f5f6fb;--card:#fff;--ink:#0d1530;--mute:#6a7392;--acc:#3a63ff;--soft:#e9eeff;--line:#0d153014;--ok:#17b26a;--no:#e5484d;--r:22px;--sh:0 10px 30px #0d153024;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#090f21;--card:#131c3a;--ink:#f3f5ff;--mute:#9aa6c9;--soft:#1d2a57;--line:#ffffff1a;--sh:0 10px 30px #00000066;color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:auto;padding:20px 16px 110px}
+h1{font-size:2rem;letter-spacing:-.03em;margin:.2em 0;text-align:center}
+h2{font-size:1.4rem;letter-spacing:-.02em;margin:.2em 0}
+.center{text-align:center}.logo{font-size:4.2rem;text-align:center;animation:fl 3s ease-in-out infinite}
+@keyframes fl{50%{transform:translateY(-6px)}}
+.card{background:var(--card);border-radius:var(--r);padding:20px;margin-bottom:14px;box-shadow:var(--sh);overflow-wrap:anywhere;animation:in .3s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+input,select,button{font:inherit;width:100%;padding:14px;margin:5px 0;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-width:0}
+input:focus,select:focus,button:focus-visible{outline:3px solid #3a63ff66;outline-offset:1px}
+button{background:var(--acc);color:#fff;border:0;font-weight:650;cursor:pointer;transition:transform .12s,opacity .2s}
+button:active{transform:scale(.96)}button:disabled{opacity:.55}
+button.alt,button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+small{color:var(--mute)}
+nav{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:456px;margin:auto;z-index:5;display:flex;gap:2px;padding:6px;background:var(--card);border-radius:26px;box-shadow:var(--sh)}
+nav[hidden]{display:none}
+nav button{background:none;color:var(--mute);margin:0;padding:8px 2px;border-radius:20px;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .2s,color .2s}
+nav button.on{background:var(--soft);color:var(--acc)}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#msg{position:fixed;left:16px;right:16px;bottom:96px;max-width:448px;margin:auto;text-align:center;z-index:6;pointer-events:none}
+#msg:not(:empty){background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:16px;animation:in .2s}
+.av{display:grid;place-items:center;border-radius:50%;width:48px;height:48px;font-size:1.5rem;flex:none}
+.av.xl{width:96px;height:96px;font-size:3rem}
+.pill{display:inline-flex;gap:6px;align-items:center;background:#ffffff2e;border-radius:99px;padding:3px 12px;font-size:.8rem}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:#5dffb0}
+.deck{position:relative}
+.pf{border-radius:28px;overflow:hidden;background:var(--card);box-shadow:var(--sh);touch-action:pan-y;user-select:none;transition:transform .25s ease,opacity .25s;position:relative}
+.hero{padding:34px 20px 20px;color:#fff;text-align:center}
+.hero h2{font-size:1.7rem;margin:8px 0 2px}
+.body{padding:18px 20px}
+.q{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.ans{font-size:1.15rem;font-weight:600;margin:2px 0 14px}
+.tag{display:inline-block;background:var(--soft);color:var(--acc);border-radius:99px;padding:4px 13px;margin:3px 4px 3px 0;font-size:.9rem}
+.tag.sh{background:var(--acc);color:#fff}
+.stamp{position:absolute;top:22px;padding:2px 14px;border:3px solid;border-radius:12px;font-weight:800;letter-spacing:.1em;opacity:0;transform:rotate(-12deg);transition:opacity .1s}
+.stamp.l{left:20px;color:#5dffb0}.stamp.p{right:20px;color:#ff8a8a;transform:rotate(12deg)}
+.pf[data-d=like] .l,.pf[data-d=pass] .p{opacity:1}
+.acts{display:flex;gap:14px;justify-content:center;margin:18px 0}
+.acts button{width:70px;height:70px;border-radius:50%;padding:0;font-size:1.7rem;background:var(--card);box-shadow:var(--sh)}
+.acts .yes{background:var(--acc)}
+.more{display:none;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.open .more{display:block}
+.sk{height:380px;background:linear-gradient(100deg,var(--card) 30%,var(--soft) 50%,var(--card) 70%) 0 0/200% 100%;animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;padding:36px 10px;color:var(--mute)}.empty b{display:block;font-size:2.6rem}
+.row{display:flex;gap:14px;align-items:center;padding:14px;cursor:pointer}
+.row>div{flex:1;min-width:0}
+.badge{background:var(--acc);color:#fff;border-radius:99px;padding:1px 10px;font-size:.8rem;font-weight:700}
+.ov{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#1f3dd6,#0a1250);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px;gap:10px;animation:in .3s}
+.ov .big{font-size:2.4rem;font-weight:800;letter-spacing:-.03em}
+.ov .pair{display:flex}.ov .pair .av{margin:0 -14px;border:4px solid #fff;animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.ov button{max-width:340px}
+@keyframes pop{from{transform:scale(0)}}
+.chat{display:flex;flex-direction:column;min-height:calc(100dvh - 40px)}
+.head{display:flex;gap:12px;align-items:center;position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:3}
+.head button{width:44px;height:44px;padding:0;margin:0;flex:none;background:var(--card);color:var(--ink);box-shadow:var(--sh);border-radius:50%}
+.head>div{flex:1;min-width:0}
+.log{flex:1;padding-bottom:84px}
+.bubble{width:fit-content;max-width:80%;background:var(--card);border-radius:20px 20px 20px 6px;padding:9px 14px;margin:6px 0;overflow-wrap:anywhere;animation:in .2s}
+.bubble.mine{margin-left:auto;background:var(--acc);color:#fff;border-radius:20px 20px 6px 20px}
+.bubble small{display:block;color:inherit;opacity:.7;font-size:.72rem}
+.comp{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:10px 12px max(12px,env(safe-area-inset-bottom));z-index:4}
+.comp>div{max-width:456px;margin:auto;display:flex;gap:8px;align-items:center}
+.comp input{margin:0;border-radius:99px}.comp button{width:50px;height:50px;padding:0;margin:0;border-radius:50%;flex:none;font-size:1.2rem}
+a{color:var(--acc);font-weight:600}.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px}.chips button{width:auto;white-space:nowrap;padding:8px 14px;margin:0}.chips button.on{background:var(--acc);color:#fff;border:0}.place{padding:14px 16px}.tip{display:flex;gap:8px;align-items:flex-start}.tip>div{flex:1}.tip button{width:auto;padding:4px 10px;margin:0;font-size:.8rem}
+.wrapchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.wrapchips button{width:auto;padding:8px 14px;margin:0}.wrapchips button.on{background:var(--acc);color:#fff;border:0}
+.meter{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:4px 0 10px}.meter span{display:block;height:100%;background:var(--acc);border-radius:99px;transition:width .4s}
+.rx{margin-top:4px}.chip{display:inline-block;background:#ffffff33;border-radius:99px;padding:0 8px;margin-right:4px;font-size:.85rem}.bubble:not(.mine) .chip{background:var(--soft)}
+.pick button{width:auto;padding:2px 8px;margin:2px;background:var(--soft);font-size:1.1rem}.pick[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main><div id="app">Loading…</div><p id="msg" role="status"></p></main>
+<nav id="nav" hidden></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(function(){try{
+  const draw=n=>{const c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d'),k=n/512;
+    x.fillStyle='#1f3dd6';x.fillRect(0,0,n,n);x.fillStyle='#fff';x.beginPath();x.roundRect(110*k,80*k,292*k,270*k,70*k);x.fill();
+    x.fillStyle='#1f3dd6';x.fillRect(150*k,130*k,212*k,100*k);x.fillStyle='#fff';x.fillRect(251*k,130*k,10*k,100*k);
+    x.fillStyle='#1f3dd6';for(const cx of[190,322]){x.beginPath();x.arc(cx*k,307*k,22*k,0,7);x.fill()}
+    x.strokeStyle='#fff';x.lineWidth=26*k;x.lineCap='round';x.beginPath();x.moveTo(160*k,350*k);x.lineTo(120*k,430*k);x.moveTo(352*k,350*k);x.lineTo(392*k,430*k);x.stroke();
+    return c.toDataURL('image/png')};
+  const base=location.origin+location.pathname,m={name:'MetroConnect',short_name:'MetroConnect',start_url:base,scope:base,display:'standalone',background_color:'#090f21',theme_color:'#3a63ff',icons:[192,512].map(n=>({src:draw(n),sizes:n+'x'+n,type:'image/png'}))};
+  const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.append(l);
+  const a=document.createElement('link');a.rel='apple-touch-icon';a.href=m.icons[0].src;document.head.append(a);
+}catch(e){}})();
+// Paste your project values (the anon key is safe here; never the service_role key)
+const URL_='https://pwgnffcoiuhdyqqfwjom.supabase.co', KEY='sb_publishable_SSkHsHhtFGaP-DIfQgtSGg_Y1IBlxju';
+const db=supabase.createClient(URL_,KEY), app=document.getElementById('app');
+let me, channel;
+const say=t=>document.getElementById('msg').textContent=t||'';
+function el(tag,text,props){const e=document.createElement(tag);if(text)e.textContent=text;return Object.assign(e,props)}
+const input=(ph,type='text',value='')=>el('input','',{placeholder:ph,type,value,ariaLabel:ph});
+const btn=(t,fn,cls='')=>el('button',t,{className:cls,onclick:async e=>{const b=e.currentTarget;b.disabled=true;say('');try{await fn()}catch(x){say(x.message)}b.disabled=false}});
+const card=(...kids)=>{const d=el('div','',{className:'card'});d.append(...kids);return d};
+const show=(...kids)=>app.replaceChildren(...kids);
+async function run(query){const{data,error}=await query;if(error)throw error;return data}
+const rpc=(name,args)=>run(db.rpc(name,args));
+const list=s=>s.split(',').map(x=>x.trim()).filter(Boolean);
+function leave(){if(channel)db.removeChannel(channel);channel=null}
+function go(screen){if(screen!==auth)document.getElementById('nav').hidden=false;leave();for(const b of document.querySelectorAll('nav button'))b.className=b.screen===screen?'on':'';say('');show(el('div','',{className:'card sk'}));screen().catch(x=>say(x.message))}
+
+async function auth(){
+  document.getElementById('nav').hidden=true;
+  const email=input('Email','email'),pass=input('Password (8+ characters)','password');
+  const creds=()=>({email:email.value,password:pass.value});
+  show(el('div','🚇',{className:'logo'}),el('h1','MetroConnect'),el('p','Meet people on your metro route, safely and anonymously.',{className:'center'}),
+    card(el('div','1. Turn on Metro Mode'),el('div','2. Discover people on your route'),el('div','3. Chat when you both say yes')),card(email,pass,
+    btn('Log in',async()=>{await run(db.auth.signInWithPassword(creds()));await start()}),
+    btn('Create account',async()=>{const d=await run(db.auth.signUp(creds()));d.session?await start():say('Check your email to confirm, then log in.')},'alt'),
+    btn('Forgot password',async()=>{await run(db.auth.resetPasswordForEmail(email.value,{redirectTo:location.href}));say('Reset link sent.')},'alt')));
+}
+async function profile(){
+  const name=input('Anonymous username','text',me?.username||''),birth=input('Date of birth (private)','date',me?.birth_date||''),
+    bio=input('Short introduction','text',me?.bio||''),ints=input('Interests: music, books, chess','text',plain(me?.interests||[]).join(', ')),
+    langs=input('Languages: Hindi, English','text',me?.languages.join(', ')||''),intent=el('select');
+  for(const[v,t]of[['friendship','Friendship'],['chat','Casual conversation'],['interests','Shared interests']])intent.add(new Option(t,v));
+  intent.value=me?.intent||'friendship';birth.disabled=!!me;
+  const myV=new Set((me?.interests||[]).filter(x=>x.startsWith('vibe:')).map(x=>x.slice(5))),myT={};
+  (me?.interests||[]).filter(x=>x.startsWith('tot:')).forEach(x=>{const[k,v]=x.slice(4).split('=');myT[k]=v});
+  const vb=el('div','',{className:'wrapchips'});
+  vb.append(...VIBES.map(v=>{const b=el('button',v,{type:'button',className:myV.has(v)?'on':'alt'});b.onclick=()=>{if(myV.has(v))myV.delete(v);else if(myV.size<5)myV.add(v);else say('Pick up to 5 vibes.');b.className=myV.has(v)?'on':'alt'};return b}));
+  const tb=TOT.map(t=>{const sel=el('select');sel.ariaLabel=t.q;sel.add(new Option(t.q+': choose one',''));t.a.forEach(a=>sel.add(new Option(t.q+': '+a,a)));sel.value=myT[t.id]||'';sel.onchange=()=>{myT[t.id]=sel.value};return sel});
+  const blocked=me?await rpc('my_blocks'):[];
+  const wall=await badgeWall();
+  show(card(el('h2','Your anonymous profile'),el('small','Do not use your real name. Birth date is never shown.'),name,birth,bio,ints,el('small','Your vibe (pick up to 5)'),vb,el('small','This or that'),...tb,langs,intent,
+    btn('Save profile',async()=>{await rpc('save_profile',{p_username:name.value,p_birth:birth.value||null,p_bio:bio.value,p_interests:list(ints.value.toLowerCase()).slice(0,6).concat([...myV].map(v=>'vibe:'+v),Object.entries(myT).filter(e=>e[1]).map(e=>'tot:'+e[0]+'='+e[1])),p_languages:list(langs.value),p_intent:intent.value});me=await rpc('my_profile');go(journey)})),
+    ...blocked.map(p=>card(el('p','Blocked: '+p.username),btn('Unblock',async()=>{await rpc('unblock_user',{p_target:p.public_id});go(profile)},'alt'))),
+    wall,appCard(),btn('Log out',async()=>{await rpc('end_journey');await db.auth.signOut();me=null;go(auth)},'alt'),
+    btn('Delete my account',async()=>{if(!confirm('Delete your account and chats permanently?'))return;await rpc('delete_account');await db.auth.signOut();me=null;go(auth)},'alt'));
+}
+async function journey(){
+  const lines=await run(db.from('lines').select().order('id')),line=el('select'),from=el('select'),to=el('select');
+  lines.forEach(l=>line.add(new Option(l.city+' '+l.name,l.id)));
+  const load=async()=>{const s=await run(db.from('stations').select().eq('line_id',line.value).order('pos'));for(const sel of[from,to])sel.replaceChildren(...s.map(x=>new Option(x.name,x.id)));to.selectedIndex=s.length-1};
+  line.onchange=load;await load();
+  const locate=async()=>{
+    say('Finding your nearest station…');
+    const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(Error('Location is not available. Choose your station below.')),{enableHighAccuracy:true,timeout:15000}));
+    // Downloads all Delhi-area stations; your position is compared here on the phone and never sent
+    const res=await fetch('https://overpass-api.de/api/interpreter?data='+encodeURIComponent('[out:json];node[station=subway](28.2,76.8,28.9,77.6);out;'));
+    if(!res.ok)throw Error('Station map is busy. Choose your station below.');
+    const{latitude:y,longitude:x}=pos.coords,km=n=>111*Math.hypot(n.lat-y,(n.lon-x)*Math.cos(y*Math.PI/180));
+    const near=(await res.json()).elements.filter(n=>km(n)<1).sort((a,b)=>km(a)-km(b));
+    const key=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,''),all=await run(db.from('stations').select());
+    for(const n of near){
+      const hits=all.filter(t=>key(t.name)===key(n.tags['name:en']||n.tags.name)),hit=hits.find(t=>t.line_id==line.value)||hits[0];
+      if(!hit)continue;
+      line.value=hit.line_id;await load();from.value=hit.id;
+      if(to.value===from.value)to.selectedIndex=0;
+      return say('Suggested: '+hit.name+'. Check the line and choose your destination.');
+    }
+    say('No metro station found near you. Choose your station below.');
+  };
+  const routeTxt=()=>line.selectedOptions[0].text+', '+from.selectedOptions[0].text+' to '+to.selectedOptions[0].text;
+  const remind=async()=>{
+    const rows=await run(db.from('stations').select().in('id',[+from.value,+to.value])),a=rows.find(r=>r.id==from.value),b=rows.find(r=>r.id==to.value);
+    if(!a||!b||a.id===b.id)throw Error('Choose two different stations first.');
+    const n=Math.abs(a.pos-b.pos),dest=to.selectedOptions[0].text;
+    if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+    clearTimeout(window.stopT);clearTimeout(window.arriveT);
+    const wait=Math.max(0,(n-2)*2.2*6e4);
+    window.stopT=setTimeout(()=>{notify('Almost at '+dest,'Your stop is about 2 stations away.');say('⏰ Almost at '+dest);if(navigator.vibrate)navigator.vibrate([200,100,200])},wait);
+    window.arriveT=setTimeout(()=>{notify('Arrived?','Tap the app to tell a friend you arrived.');say('You should be at '+dest+' now.')},n*2.2*6e4);
+    say('Reminder set for about '+Math.round(wait/6e4)+' min (an estimate). Keep this page open.');
+  };
+  const shareTrip=async()=>{
+    const t=new Date(Date.now()+90*6e4).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    const text='I am travelling on the '+line.selectedOptions[0].text+' from '+from.selectedOptions[0].text+' to '+to.selectedOptions[0].text+'. Please check in with me if you do not hear from me by '+t+'. (Shared from MetroConnect. This is not live tracking.)';
+    try{if(navigator.share)await navigator.share({text});else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}catch(e){if(e.name!=='AbortError')throw e}
+  };
+  const dq=await dailyCard();
+  show(dq,card(el('h2','Metro Mode'),btn('📍 Suggest my station',locate,'alt'),el('small','Line'),line,el('small','Boarding at'),from,el('small','Going to'),to,
+    el('small','Self-declared journey. Ends after 90 minutes. Location is used only when you tap the button and is not saved.'),
+    btn('Turn on Metro Mode',async()=>{await rpc('start_journey',{p_line:+line.value,p_from:+from.value,p_to:+to.value});go(discover)}),
+    btn('🛡️ Share my trip with a friend',shareTrip,'alt'),btn('⏰ Remind me near my stop',remind,'alt'),btn('✅ I have arrived, tell my friend',()=>shareText('I have arrived at '+to.selectedOptions[0].text+'. (From MetroConnect)'),'alt'),btn('🚨 I feel unsafe, alert my friend',()=>shareText('🚨 I feel unsafe on the metro ('+routeTxt()+'). Please call me now. If you cannot reach me, call 112.'),'alt'),el('a','📞 Call emergency 112',{href:'tel:112'}),btn('Turn off',async()=>{await rpc('end_journey');say('Metro Mode is off.')},'alt')));
+}
+const face=n=>['🦊','🐼','🐯','🐨','🦁','🐸','🐧','🦉'][[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%8];
+const hue=n=>[...n].reduce((a,c)=>a+c.charCodeAt(0)*7,0)%360;
+const grad=n=>'linear-gradient(145deg,hsl('+hue(n)+' 75% 58%),hsl('+(hue(n)+50)+' 70% 38%))';
+const avatar=(n,big)=>el('div',face(n),{className:'av'+(big?' xl':''),style:'background:'+grad(n)});
+const tags=(a,sh=[])=>{const d=el('div');d.append(...a.map(x=>el('span',x,{className:'tag'+(sh.includes(x)?' sh':'')})));return d};
+const INTENT={friendship:'Looking for friends',chat:'Casual conversation',interests:'Shared interests'};
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+const empty=(icon,title,text)=>card(el('div','',{className:'empty'}));
+const emptyBox=(icon,title,text)=>{const d=el('div','',{className:'empty'});d.append(el('b',icon),el('strong',title),el('p',text));return d};
+const report=id=>btn('Report',async()=>{const r=prompt('What happened?');if(r){await rpc('report_user',{p_target:id,p_reason:r});say('Report sent.')}},'alt');
+const block=(id,then)=>btn('Block',async()=>{if(confirm('Block this person?')){await rpc('block_user',{p_target:id});go(then)}},'alt');
+async function discover(){deck(await rpc('discover'))}
+function drag(c,decide){
+  let x0=null,dx=0;
+  c.onpointerdown=e=>{if(e.target.closest('button'))return;x0=e.clientX;c.setPointerCapture(e.pointerId);c.style.transition='none'};
+  c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform='translateX('+dx+'px) rotate('+dx/20+'deg)';c.dataset.d=dx>50?'like':dx<-50?'pass':''};
+  c.onpointerup=c.onpointercancel=()=>{if(x0===null)return;x0=null;c.style.transition='';if(Math.abs(dx)>100)decide(dx>0);else{c.style.transform='';c.dataset.d=''}dx=0};
+}
+function deck(q){
+  const p=q[0];
+  if(!p)return show(card(emptyBox('🚇','No one new on your route yet','Check that Metro Mode is on, then look again in a moment.'),btn('Refresh',()=>go(discover))));
+  const c=el('div','',{className:'pf'}),hero=el('div','',{className:'hero',style:'background:'+grad(p.username)}),more=el('div','',{className:'more'});
+  hero.append(el('div',face(p.username),{className:'logo'}),el('h2',p.username),el('div',INTENT[p.intent]||''),el('span','On your route',{className:'pill'}));
+  more.append(el('div','Languages',{className:'q'}),el('p',p.languages.join(', ')||'Not listed'),report(p.public_id),block(p.public_id,discover));
+  const body=el('div','',{className:'body'});
+  body.append(el('div','On my commute',{className:'q'}),el('div',p.bio||'Say hello and find out.',{className:'ans'}));
+  body.append(meter(p.shared));
+  const pi=plain(p.interests),pv=p.interests.filter(x=>/^(vibe|tot):/.test(x));if(pi.length)body.append(el('div','Interests',{className:'q'}),tags(pi,p.shared));if(pv.length)body.append(el('div','Vibes and picks',{className:'q'}),tags(pv.map(pretty),p.shared.map(pretty)));
+  body.append(btn('More about '+p.username,()=>c.classList.toggle('open'),'ghost'),more);
+  c.append(hero,body,el('div','LIKE',{className:'stamp l'}),el('div','PASS',{className:'stamp p'}));
+  let busy=false;
+  const act=async like=>{
+    if(busy)return;busy=true;
+    c.dataset.d=like?'like':'pass';c.style.transform='translateX('+(like?700:-700)+'px) rotate('+(like?25:-25)+'deg)';c.style.opacity=0;
+    await sleep(250);
+    try{if(await rpc('swipe',{p_target:p.public_id,p_like:like}))return match(p,()=>deck(q.slice(1)))}catch(x){say(x.message)}
+    deck(q.slice(1));
+  };
+  drag(c,act);
+  const a=el('div','',{className:'acts'}),no=el('button','✕',{ariaLabel:'Skip',onclick:()=>act(false)}),yes=el('button','♥',{ariaLabel:'Interested',className:'yes',onclick:()=>act(true)});
+  a.append(no,yes);
+  show(c,a);
+}
+function match(p,next){
+  const o=el('div','',{className:'ov'}),pair=el('div','',{className:'pair'});
+  pair.append(avatar(me.username,true),avatar(p.username,true));
+  o.append(el('div','🎉'),el('div','It’s a match!',{className:'big'}),pair,el('p','You and '+p.username+' both said yes.',{className:'center'}),
+    btn('Say hello',async()=>{o.remove();const m=(await rpc('my_matches')).find(x=>x.public_id===p.public_id);m?go(()=>chat(m)):go(matches)}),
+    btn('Share anonymous card',()=>shareCard(plain(p.shared)),'ghost'),btn('Keep exploring',()=>{o.remove();next()},'ghost'),el('small','🛡️ Meet only in busy public places and tell a friend.',{style:'color:#fff;opacity:.8'}));
+  o.querySelectorAll('.ghost').forEach(b=>{b.style.color='#fff'});
+  document.body.append(o);
+}
+async function matches(){
+  const m=await rpc('my_matches');
+  show(el('h2','Matches'),el('p','People who said yes too.',{className:'center'}),
+    ...(m.length?m.map(x=>{const r=card();r.className='card row';const d=el('div');d.append(el('strong',x.username),el('small',x.shared.length?'You both like '+x.shared.slice(0,2).map(pretty).join(', '):'Say hello'));r.append(avatar(x.username),d);if(x.unread)r.append(el('span',String(x.unread),{className:'badge'}));r.onclick=()=>go(()=>chat(x));return r}):[card(emptyBox('💬','No matches yet','Like someone on Discover. When they like you back, you can chat here.'))]));
+}
+async function chat(m){
+  const log=el('div','',{className:'log'}),text=el('input','',{placeholder:'Message',ariaLabel:'Message',maxLength:500}),acts=el('div','',{className:'card',hidden:true});
+  const opener=plain(m.shared)[0]?'What got you into '+plain(m.shared)[0]+'?':'What do you usually do on your commute?';
+  const load=async()=>{
+    const rows=await run(db.from('messages').select().eq('match_id',m.match_id).order('id',{ascending:false}).limit(100));
+    rows.reverse();
+    const rx=rows.length?await run(db.from('reactions').select().in('message_id',rows.map(r=>r.id))):[];
+    if(!rows.length){log.replaceChildren(emptyBox('👋','Say hello','Start with something simple.'),btn(opener,()=>{text.value=opener;text.focus()},'ghost'));return}
+    log.replaceChildren(...rows.map(r=>{const mine=r.sender===me.public_id,b=el('div','',{className:'bubble'+(mine?' mine':'')});b.append(el('div',r.body),el('small',new Date(r.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(mine&&r.read_at?' · Read':'')),reactBar(r,rx,b,load));return b}));
+    window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
+    if(rows.some(r=>r.sender!==me.public_id&&!r.read_at))await rpc('mark_read',{p_match:m.match_id});
+  };
+  const send=btn('➤',async()=>{if(!text.value.trim())return;await rpc('send_message',{p_match:m.match_id,p_body:text.value});text.value='';await load()});
+  send.ariaLabel='Send';text.onkeydown=e=>{if(e.key==='Enter')send.click()};
+  const back=el('button','←',{ariaLabel:'Back',onclick:()=>go(matches)}),menu=el('button','⋯',{ariaLabel:'More options',onclick:()=>{acts.hidden=!acts.hidden}});
+  const who=el('div');who.append(el('strong',m.username),el('small','On your route'));
+  const head=el('div','',{className:'head'});head.append(back,avatar(m.username),who,menu);
+  acts.append(btn('Unmatch',async()=>{if(confirm('Unmatch?')){await rpc('unmatch',{p_match:m.match_id});go(matches)}},'alt'),block(m.public_id,matches),report(m.public_id));
+  const ice=el('button','🎲',{type:'button',ariaLabel:'Icebreaker idea',onclick:()=>{text.value=ICE[Math.floor(Math.random()*ICE.length)];text.focus()}});
+  const comp=el('div','',{className:'comp'}),row=el('div');row.append(ice,text,send);comp.append(row);
+  const wrap=el('div','',{className:'chat'});wrap.append(head,acts,el('small','🛡️ Keep chats here. Meet only in busy public places and tell a friend.'),log);
+  show(wrap,comp);
+  document.getElementById('nav').hidden=true;
+  channel=db.channel(m.match_id).on('postgres_changes',{event:'*',schema:'public',table:'messages',filter:'match_id=eq.'+m.match_id},()=>load().catch(x=>say(x.message))).on('postgres_changes',{event:'*',schema:'public',table:'reactions'},()=>load().catch(x=>say(x.message))).subscribe();
+  await load();
+}
+const OVP='https://overpass-api.de/api/interpreter?data=';
+let nodes=null,here=null,redraw=null;
+const metroNodes=()=>nodes||(nodes=fetch(OVP+encodeURIComponent('[out:json];node[station=subway](28.2,76.8,28.9,77.6);out;')).then(r=>{if(!r.ok)throw Error('Map data is busy. Try again in a minute.');return r.json()}).then(j=>j.elements).catch(e=>{nodes=null;throw e}));
+const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+const dist=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742000*Math.asin(Math.sqrt(h))};
+const fmt=m=>m<1000?Math.max(10,Math.round(m/10)*10)+' m':(m/1000).toFixed(1)+' km';
+function catOf(t){
+  if(t.amenity==='marketplace'||t.amenity==='fast_food'||/chaat|momo|golgappa|paratha|kachori|jalebi|tikki|chole|kulche|stall|dhaba/i.test(t.name))return 'Street food';
+  if(t.amenity==='cafe')return 'Cafes';
+  if(t.tourism||t.historic)return 'Sights';
+  if(t.leisure||t.shop)return 'Hangouts';
+  return 'Food';
+}
+async function stations(){
+  const lines=await run(db.from('lines').select().order('id')),all=await run(db.from('stations').select().order('pos'));
+  const line=el('select',''),st=el('select',''),box=el('div');
+  line.ariaLabel='Line';st.ariaLabel='Station';
+  lines.forEach(l=>line.add(new Option(l.name,l.id)));
+  const fill=()=>st.replaceChildren(...all.filter(x=>x.line_id==line.value).map(x=>new Option(x.name,x.id)));
+  line.onchange=fill;fill();
+  async function tipsFor(s,tb){
+    const cat=el('select'),rows=await rpc('list_tips',{p_station:s.id}),t=el('input','',{placeholder:'Share a tip, like best momos here',maxLength:280,ariaLabel:'Your tip'});
+    ['General','Rush hour','Women’s coach','Food'].forEach(c=>cat.add(new Option(c)));cat.ariaLabel='Tip type';
+    const list=rows.length?rows.map(r=>{const c=el('div','',{className:'card tip'}),d=el('div');d.append(el('div',r.body),el('small',r.username+' · '+new Date(r.created_at).toLocaleDateString()));
+      c.append(d,r.mine?btn('Delete',async()=>{await rpc('delete_tip',{p_tip:r.id});go(stations)},'alt'):btn('Report',async()=>{await rpc('report_tip',{p_tip:r.id});say('Thanks, we will review it.')},'alt'));return c}):[card(emptyBox('📝','No tips yet','Be the first to share a favourite spot here.'))];
+    tb.replaceChildren(el('h3','Tips from riders'),card(cat,t,btn('Post tip',async()=>{if(t.value.trim().length<3)throw Error('Write a few words first.');await rpc('post_tip',{p_station:s.id,p_body:'['+cat.value+'] '+t.value});t.value='';await tipsFor(s,tb);say('Tip posted.')}),el('small','Anonymous. No links or phone numbers. Hidden after 3 reports.')),...list);
+  }
+  async function explore(s){
+    box.replaceChildren(el('div','',{className:'card sk'}));
+    try{
+      const n=(await metroNodes()).find(x=>nk(x.tags['name:en']||x.tags.name)===nk(s.name));
+      if(!n)throw Error('We could not find this station on the map yet.');
+      const a='(around:800,'+n.lat+','+n.lon+')',q='[out:json][timeout:25];(nwr'+a+'[amenity~"^(restaurant|cafe|fast_food|food_court|marketplace|ice_cream)$"][name];nwr'+a+'[tourism~"^(attraction|museum|gallery)$"][name];nwr'+a+'[historic][name];nwr'+a+'[leisure~"^(park|garden)$"][name];nwr'+a+'[shop~"^(mall|department_store)$"][name];);out center 150;';
+      const res=await fetch(OVP+encodeURIComponent(q));
+      if(!res.ok)throw Error('Map data is busy. Try again in a minute.');
+      const seen=new Set(),places=[];
+      for(const e of (await res.json()).elements){
+        const t=e.tags||{},la=e.lat??(e.center&&e.center.lat),lo=e.lon??(e.center&&e.center.lon);
+        if(!t.name||la==null||seen.has(nk(t.name)))continue;
+        seen.add(nk(t.name));places.push({name:t.name,cat:catOf(t),la,lo,fam:!!(t.wikidata||t.wikipedia),d:dist(n.lat,n.lon,la,lo)});
+      }
+      places.sort((p,q2)=>q2.fam-p.fam||p.d-q2.d);
+      let f='All';const tb=el('div');
+      redraw=()=>{
+        const hubs=[...new Set(all.filter(x=>nk(x.name)===nk(s.name)).map(x=>((lines.find(l=>l.id===x.line_id)||{}).name||'').replace(/ \(.*\)/,'')))].filter(Boolean);
+        const chips=el('div','',{className:'chips'});
+        chips.append(...['All','Street food','Food','Cafes','Hangouts','Sights'].map(c=>btn(c,()=>{f=c;redraw()},c===f?'on':'alt')));
+        const shown=places.filter(p=>f==='All'||p.cat===f).slice(0,30);
+        box.replaceChildren(el('h3','Near '+s.name),...(hubs.length>1?[el('small','🔁 Interchange station: '+hubs.join(', ')+'. Follow the signs for your line.')]:[]),chips,...(shown.length?shown.map(p=>{
+          const c=el('div','',{className:'card place'});
+          c.append(el('strong',(p.fam?'⭐ ':'')+p.name),el('small',p.cat+' · '+fmt(p.d)+' from station · about '+Math.max(1,Math.round(p.d/80))+' min walk'+(here?' · '+fmt(dist(here.la,here.lo,p.la,p.lo))+' from you':'')),
+            el('a','Open in Maps',{href:'https://www.google.com/maps/search/?api=1&query='+p.la+','+p.lo,target:'_blank',rel:'noopener'}));
+          return c}):[card(emptyBox('🔎','Nothing found','Try another category or station.'))]),
+          el('small','Places come from OpenStreetMap volunteers, not ratings. ⭐ marks well-known landmarks. Hours may change.'),tb);
+      };
+      redraw();await tipsFor(s,tb);
+    }catch(x){box.replaceChildren();throw x}
+  }
+  const sw=await sowCard();
+  show(el('h2','Station boards'),el('p','Food, hangouts and tips near every station.',{className:'center'}),sw,
+    card(el('small','Line'),line,el('small','Station'),st,btn('Explore this station',()=>explore(all.find(x=>x.id==st.value))),
+      btn('📍 Show distances from me',async()=>{
+        const pos=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,()=>no(Error('Location is not available.')),{timeout:15000}));
+        here={la:pos.coords.latitude,lo:pos.coords.longitude};if(redraw)redraw();say('Distances from you are shown. Your location stays on your phone.')},'alt')),box);
+}
+let installEv=null,inbox=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+async function notify(title,body){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const reg=await navigator.serviceWorker.getRegistration();reg?reg.showNotification(title,{body,tag:'mc'}):new Notification(title,{body})}catch(e){}}
+async function askNotify(){if(!('Notification' in window))throw Error('Notifications are not supported on this browser.');const r=await Notification.requestPermission();say(r==='granted'?'Notifications are on while the app is open.':'Notifications are blocked. Allow them in your browser settings.')}
+function listen(){if(!me||inbox)return;inbox=db.channel('inbox').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>{if(!me||p.new.sender===me.public_id)return;if(document.hidden||!channel){notify('MetroConnect','You have a new message 💬');say('New message 💬')}}).subscribe()}
+function appCard(){
+  const c=card(el('h3','Get the app'),el('small','Add MetroConnect to your home screen. Alerts for new messages work while the app is open.'));
+  c.append(btn('Install app',async()=>{if(!installEv)return say('In Chrome, tap ⋮ then Add to Home screen.');installEv.prompt();installEv=null}),
+    btn(('Notification' in window&&Notification.permission==='granted')?'Notifications are on':'Turn on notifications',askNotify,'alt'));
+  return c;
+}
+async function shareCard(shared){
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#1f3dd6');g.addColorStop(1,'#0a1250');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+  x.fillStyle='#fff';x.textAlign='center';
+  x.font='200px sans-serif';x.fillText('🚇',540,700);
+  x.font='bold 110px sans-serif';x.fillText('It’s a match!',540,950);
+  x.font='52px sans-serif';x.fillText('Two riders, one metro.',540,1050);
+  if(shared.length){x.font='48px sans-serif';x.fillText('Both into '+shared.slice(0,3).join(', '),540,1180)}
+  x.font='bold 56px sans-serif';x.fillText('MetroConnect',540,1700);
+  x.globalAlpha=.7;x.font='40px sans-serif';x.fillText('Meet people on your metro, safely.',540,1770);
+  const blob=await new Promise(r=>c.toBlob(r,'image/png')),file=new File([blob],'metroconnect-match.png',{type:'image/png'});
+  try{
+    if(navigator.canShare&&navigator.canShare({files:[file]}))return await navigator.share({files:[file],text:'New connection on MetroConnect 🚇'});
+    const a=el('a','',{href:URL.createObjectURL(blob),download:'metroconnect-match.png'});a.click();say('Card saved. Add it to your Story.');
+  }catch(e){if(e.name!=='AbortError')throw e}
+}
+const VIBES=['🎧 headphones on','📚 book mode','☕ chai person','🍜 momo lover','🎬 movie buff','🎮 gamer','🏏 cricket fan','🎶 music on repeat'];
+const TOT=[{id:'rain',q:'Rainy day',a:['chai ☕','coffee 🥤']},{id:'ride',q:'On the metro',a:['music 🎧','people-watching 👀']},{id:'wknd',q:'Weekend',a:['movie night 🎬','street food walk 🍜']}];
+const plain=a=>a.filter(x=>!/^(vibe|tot):/.test(x));
+const pretty=x=>{if(x.startsWith('vibe:'))return x.slice(5);if(x.startsWith('tot:')){const[k,v]=x.slice(4).split('='),t=TOT.find(q=>q.id===k);return (t?t.q+': ':'')+v}return x};
+function meter(sh){
+  const d=el('div'),n=sh.length,bar=el('div','',{className:'meter'});
+  d.append(el('div',n?'You both like '+n+(n>1?' things':' thing'):'No shared picks yet. Say hello anyway!',{className:'ans'}));
+  bar.append(el('span','',{style:'width:'+Math.min(100,n*20)+'%'}));d.append(bar);
+  if(n)d.append(tags(sh.map(pretty),sh.map(pretty)));
+  return d;
+}
+function reactBar(r,rx,b,reload){
+  const d=el('div','',{className:'rx'}),counts={};
+  rx.filter(x=>x.message_id===r.id).forEach(x=>{counts[x.emoji]=(counts[x.emoji]||0)+1});
+  Object.entries(counts).forEach(([e,n])=>d.append(el('span',e+(n>1?' '+n:''),{className:'chip'})));
+  const pick=el('div','',{className:'pick',hidden:true});
+  ['❤️','😂','👍','😮'].forEach(e=>pick.append(el('button',e,{type:'button',onclick:async ev=>{ev.stopPropagation();try{await rpc('react',{p_msg:r.id,p_emoji:e});await reload()}catch(x){say(x.message)}}})));
+  b.onclick=()=>{pick.hidden=!pick.hidden};
+  d.append(pick);return d;
+}
+const DAILY=[['Rainy day on the metro?',['chai ☕','coffee 🥤']],['Window seat or near the door?',['window 🪟','door 🚪']],['Commute soundtrack?',['Bollywood 🎶','Lo-fi 🎧']],['Best street snack?',['momos 🥟','chaat 🍛']],['Phone on the metro?',['scroll 📱','people-watch 👀']],['Weekend plan?',['stay in 🛋️','explore 🚇']],['Morning person?',['early bird 🌅','night owl 🌙']],['On your commute?',['book 📚','reels 🎬']],['Dessert?',['jalebi 🍥','ice cream 🍦']],['Travel buddy?',['chatty 🗣️','quiet 🤫']]].map(x=>({q:x[0],o:x[1]}));
+const ICE=['Two truths and a lie: I will start. 1) ... 2) ... 3) ...','Would you rather: always get a window seat or never wait for a train?','Guess the song: I am humming a hit. Can you guess it? 🎵','Best thing you ate this week?','Which station has the best snacks?','If the metro had a theme song, what would it be?'];
+const dayQ=()=>Math.floor((Date.now()+19800000)/864e5);
+async function shareText(text){try{if(navigator.share)await navigator.share({text});else window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank','noopener')}catch(e){if(e.name!=='AbortError')throw e}}
+async function dailyCard(){
+  try{
+    const q=dayQ(),Q=DAILY[q%DAILY.length],c=card();
+    const draw=s2=>{
+      const a=+s2.a,b=+s2.b,total=a+b,tot=total||1;
+      c.replaceChildren(el('small','Today’s question'),el('div',Q.q,{className:'ans'}),...Q.o.map((o,i)=>{
+        const pct=Math.round((i?b:a)*100/tot),d=el('div'),m=el('div','',{className:'meter'});
+        m.append(el('span','',{style:'width:'+pct+'%'}));d.append(el('div',(s2.mine===i?'✓ ':'')+o+' · '+pct+'%'),m);return d}),
+        el('small',total+(total===1?' rider answered':' riders answered')));
+    };
+    const st=await rpc('daily_state',{p_q:q});
+    if(st.mine!=null)draw(st);
+    else c.append(el('small','Today’s question'),el('div',Q.q,{className:'ans'}),...Q.o.map((o,i)=>btn(o,async()=>{await rpc('answer_daily',{p_q:q,p_choice:i});draw(await rpc('daily_state',{p_q:q}))},'alt')));
+    return c;
+  }catch(e){return el('div')}
+}
+async function badgeWall(){
+  try{
+    const b=await rpc('my_badges'),c=card(el('h3','Badges'));
+    const defs=[['📝','First tip',b.tips>=1,'post a station tip'],['🍜','Helpful tipper',b.tips>=5,'post 5 tips ('+Math.min(b.tips,5)+'/5)'],['💬','Conversation starter',b.matches>=1,'get your first match'],['🤝','Connector',b.matches>=3,'get 3 matches ('+Math.min(b.matches,3)+'/3)'],['📅','Daily regular',b.days>=5,'answer 5 daily questions ('+Math.min(b.days,5)+'/5)']];
+    const w=el('div','',{className:'wrapchips'});
+    defs.forEach(d=>w.append(el('span',d[0]+' '+d[1]+(d[2]?'':' 🔒'),{className:'tag'+(d[2]?' sh':'')})));
+    c.append(w,el('small',defs.filter(d=>!d[2]).map(d=>d[1]+': '+d[3]).join(' · ')||'You have every badge. 🎉'));
+    return c;
+  }catch(e){return el('div')}
+}
+async function sowCard(){
+  try{const[r]=await rpc('station_of_week');if(!r)return el('div');return card(el('small','⭐ Station of the week'),el('div',r.name,{className:'ans'}),el('small',r.n+(r.n==1?' rider tip':' rider tips')+' this week'))}catch(e){return el('div')}
+}
+async function start(){
+  const{data:{session}}=await db.auth.getSession();
+  if(!session)return go(auth);
+  me=await rpc('my_profile');
+  listen();const nav=document.getElementById('nav');nav.hidden=false;
+  const ico={Journey:'<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="4"/><path d="M5 11h14M9 21l2-4M15 21l-2-4"/></svg>',Discover:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',Matches:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',Stations:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',Profile:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'};
+  nav.replaceChildren(...[['Journey',journey],['Discover',discover],['Matches',matches],['Stations',stations],['Profile',profile]].map(([t,sc])=>{const b=el('button');b.innerHTML=ico[t]+'<span>'+t+'</span>';b.screen=sc;b.onclick=()=>me?go(sc):say('Save your profile first.');return b}));
+  go(me?journey:profile);
+}
+db.auth.onAuthStateChange(async ev=>{if(ev==='PASSWORD_RECOVERY'){const password=prompt('Enter a new password');if(password){const{error}=await db.auth.updateUser({password});say(error?error.message:'Password updated.')}}});
+start().catch(x=>say(x.message));
+</script>
+</body>
+</html>
